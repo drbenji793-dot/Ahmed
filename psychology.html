@@ -208,23 +208,42 @@ if(tab==='review'){const attempted=questions.map((q,i)=>i).filter(i=>Number.isIn
         b.setAttribute('aria-pressed', String(b.title === label));
       }
     }
-    if (!theme) { style.textContent = ''; return; }
-    const [, page, surface, ink, accent, onAccent] = theme;
+    // Choosing the default restores the site's native paper, including its surface hierarchy.
+    if (!theme || name === 'Light Coffee') { style.textContent = ''; return; }
+    const [, page, surface, ink] = theme;
     style.textContent = `
-      html:root, html:root body {
-        --bg:${page}!important; --coffee:${page}!important; --paper:${surface}!important;
-        --surface:${surface}!important; --surface2:${surface}!important; --soft:${surface}!important;
-        --panel:${surface}!important; --panel2:${surface}!important; --ink:${ink}!important;
-        --dark:${ink}!important; --accent:${accent}!important; --on-accent:${onAccent}!important;
-        background:${page}!important; color:${ink}!important;
+    @media screen {
+      html:root {
+        --blend-page:${page};
+        --blend-ink:${ink};
+        --blend-card:color-mix(in srgb, ${page} 48%, ${surface});
+        --blend-high:color-mix(in srgb, ${page} 28%, ${surface});
+        --blend-low:color-mix(in srgb, ${page} 88%, ${surface});
+        --blend-soft:color-mix(in srgb, ${page} 72%, ${surface});
+        --blend-edge:color-mix(in srgb, ${page} 82%, ${ink});
+        --blend-muted:color-mix(in srgb, ${ink} 84%, ${page});
+        --blend-wash:color-mix(in srgb, ${surface} 54%, transparent);
+        --paper:var(--blend-page)!important;
+        --surface:var(--blend-card)!important;
+        --edge:var(--blend-edge)!important;
+        --sage:var(--blend-soft)!important;
       }
-      html:root body :is(main, #app, .wrap, .shell, .page-shell, .app-shell) {background-color:${page};}
-      html:root body :is(.panel,.card,.reading-card,.tabs .seg,.field,.uni-rule) {background-color:${surface}!important;color:${ink}!important;}
-      html:root body :is(.tabs .seg button[aria-selected=true],#addTaskBtn) {background:${accent}!important;color:${onAccent}!important;}
-      html:root body :is(.category-face,.cat-option) {color:#273b36!important;}
-      html:root body :is(details[data-uni-footer],details#site-rec) {color:${ink}!important;}
-      html:root body details[data-uni-footer] :is(.uni005-release a,.hint) {color:inherit;}
-    `;
+      html:root,html:root body {background-color:var(--blend-page)!important;color:var(--blend-ink)}
+      body {color:var(--blend-ink)}
+      .top,.notice {border-color:var(--blend-edge)}
+      ${name === 'Midnight' ? `
+      html:root body [data-uni-footer] :is(.uni-body,.uni005-release,p,[data-service],a),
+      html:root body [data-uni-footer] > summary > span {color:var(--blend-ink)!important}
+      .card,.panel,.item,.ahd-card,.semester-note,.box,.nav button,.top h1,.logo,.tools h2 {color:var(--blend-ink)}
+      .nav-subtitle,.foot {color:var(--blend-muted)}
+      .warm-themes button,.dialog,button.secondary {color:#263e32}
+      .ahd-stats>div,.ahd-panel,.ahd-note-dialog,.ahd-shortcut,.ahd-mobile-project {
+        background-color:var(--blend-card);border-color:var(--blend-edge);color:var(--blend-ink)
+      }
+      .ahd-stats>div :is(b,strong,small),.ahd-panel h2,.ahd-panel h3 {color:var(--blend-ink)}
+      .ahd-task,.ahd-event-chip {color:#273b32}
+      ` : ''}
+    }`;
   }
   function mount(panel) {
     if (!panel || !panel.matches(pickerSelector)) return;
