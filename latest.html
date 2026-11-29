@@ -831,5 +831,100 @@ render();
     if(Math.abs(dx)>=55 && Math.abs(dx)>1.7*Math.abs(dy)){if(e.cancelable)e.preventDefault();g.dest.step(dx<0?1:-1);}
   },{passive:false});
 })();
-</script></body></html>
+</script><script id="uni005-theme-picker">
+/* UNI005. Each origin remembers its own device preference. */
+(() => {
+  const key = 'uni005.theme.v1';
+  if (document.getElementById('uni005-theme-style')) return;
+  const themes = [
+    ['Light Coffee', '#EEE4D5', '#fffaf1', '#34473a', '#355847', '#ffffff'],
+    ['Parchment', '#E5D3AE', '#fbf3e5', '#493920', '#795423', '#ffffff'],
+    ['Sage', '#CFD3BF', '#f2f5ea', '#314337', '#435e49', '#ffffff'],
+    ['Harbor Blue', '#DCEBF2', '#f5faff', '#19394c', '#193d53', '#ffffff'],
+    ['Mulberry', '#F4E3EA', '#fff7fb', '#55243e', '#642944', '#ffffff'],
+    ['Midnight', '#192638', '#304155', '#f8f5ef', '#dcb446', '#182539']
+  ];
+  const style = document.createElement('style');
+  style.id = 'uni005-theme-style';
+  document.head.append(style);
+  const pickerSelector = 'details[data-uni-footer], details#site-rec, details.techbox';
+  const pickers = new Set();
+  function saved() {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  let selected = saved();
+  function apply(name) {
+    const theme = themes.find(t => t[0] === name);
+    selected = theme ? name : null;
+    for (const picker of pickers) {
+      if (!picker.isConnected) { pickers.delete(picker); continue; }
+      const label = selected || 'Light Coffee';
+      picker.shadowRoot.querySelector('output').textContent = label;
+      for (const b of picker.shadowRoot.querySelectorAll('button')) {
+        b.setAttribute('aria-pressed', String(b.title === label));
+      }
+    }
+    if (!theme) { style.textContent = ''; return; }
+    const [, page, surface, ink, accent, onAccent] = theme;
+    style.textContent = `
+      html:root, html:root body {
+        --bg:${page}!important; --coffee:${page}!important; --paper:${surface}!important;
+        --surface:${surface}!important; --surface2:${surface}!important; --soft:${surface}!important;
+        --panel:${surface}!important; --panel2:${surface}!important; --ink:${ink}!important;
+        --dark:${ink}!important; --accent:${accent}!important; --on-accent:${onAccent}!important;
+        background:${page}!important; color:${ink}!important;
+      }
+      html:root body :is(main, #app, .wrap, .shell, .page-shell, .app-shell) {background-color:${page};}
+      html:root body :is(.panel,.card,.reading-card,.tabs .seg,.field,.uni-rule) {background-color:${surface}!important;color:${ink}!important;}
+      html:root body :is(.tabs .seg button[aria-selected=true],#addTaskBtn) {background:${accent}!important;color:${onAccent}!important;}
+      html:root body :is(.category-face,.cat-option) {color:#273b36!important;}
+      html:root body :is(details[data-uni-footer],details#site-rec) {color:${ink}!important;}
+      html:root body details[data-uni-footer] :is(.uni005-release a,.hint) {color:inherit;}
+    `;
+  }
+  function mount(panel) {
+    if (!panel || !panel.matches(pickerSelector)) return;
+    let picker = panel.querySelector(':scope > uni-theme-row');
+    if (!picker) {
+      picker = document.createElement('uni-theme-row');
+      const shadow = picker.attachShadow({mode:'open'});
+      shadow.innerHTML = `<style>
+        :host{display:block;direction:ltr;margin:3px 0 0;color:inherit}
+        .row{display:flex;align-items:center;gap:2px;font:400 10px/1.2 system-ui,sans-serif;white-space:nowrap}
+        .label{margin-right:4px}output{margin-left:5px}
+        button{border:0;margin:0;padding:0;width:25px;height:26px;flex:0 0 25px;background:transparent;display:grid;place-items:center;cursor:pointer}
+        i{box-sizing:border-box;width:14px;height:14px;border:1px solid #71695980;border-radius:3px;display:grid;place-items:center;font:700 11px/1 system-ui;color:#264134}
+        button[aria-pressed=true] i::after{content:'✓'}button:last-of-type i{color:white}
+        button:focus-visible{outline:2px solid currentColor;outline-offset:-1px;border-radius:4px}
+      </style><div class="row" role="group" aria-label="Website theme"><span class="label">Theme</span><output aria-live="polite"></output></div>`;
+      const output = shadow.querySelector('output');
+      for (const [name, color] of themes) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.title = name; b.setAttribute('aria-label',name);
+        const square = document.createElement('i'); square.setAttribute('aria-hidden','true'); square.style.background = color;
+        b.append(square); output.before(b);
+        b.addEventListener('click', () => {
+          try { localStorage.setItem(key,name); } catch {}
+          apply(name);
+        });
+      }
+      panel.append(picker);
+      pickers.add(picker);
+      apply(selected);
+    } else if (picker !== panel.lastElementChild) panel.append(picker);
+  }
+  apply(selected);
+  // Static and client-rendered footers both emit this native event on disclosure.
+  document.addEventListener('toggle', e => { if (e.target.open) mount(e.target); }, true);
+  const install = () => document.querySelectorAll(pickerSelector).forEach(mount);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',install,{once:true});
+  else install();
+  const changes = new MutationObserver(records => {
+    for (const {target} of records) if (target.matches?.(pickerSelector) && target.open) mount(target);
+  });
+  changes.observe(document.documentElement,{childList:true,subtree:true});
+  addEventListener('storage',e => { if (!e.key || e.key === key) apply(saved()); });
+})();
+</script>
+</body></html>
 
